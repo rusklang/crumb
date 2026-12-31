@@ -1,0 +1,27 @@
+const @message: [7 x i8] = "日本\n"
+
+fn @main() -> i32 {
+^entry:
+    %base = globaladdr @message
+    br ^write(%base, 7)
+
+^write(%p: ptr, %left: iptr):
+    %n, %err = call @crumb.io.write(%p, %left)
+    %failed = ne i32 %err, 0
+    %stalled = eq iptr %n, 0
+    %stop = or i1 %failed, %stalled
+    br_if %stop, ^done(1), ^advance
+
+^advance:
+    %next = ptradd %p, %n
+    %rest = sub iptr %left, %n
+    %more = ne iptr %rest, 0
+    br_if %more, ^write(%next, %rest), ^flush
+
+^flush:
+    %status = call @crumb.io.flush()
+    br ^done(%status)
+
+^done(%code: i32):
+    ret %code
+}

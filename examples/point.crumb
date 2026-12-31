@@ -1,0 +1,17 @@
+$Point = type { i32, i32 }
+
+fn @main() -> i32 {
+^entry:
+    %f = funcaddr @split
+    %p = make $Point 20, 22
+    %x, %y = call_indirect ($Point) -> (i32, i32) %f(%p)
+    %answer = add i32 %x, %y
+    ret %answer
+}
+
+fn @split(%p: $Point) -> (i32, i32) {
+^entry:
+    %first = extract $Point %p, 0
+    %second = extract $Point %p, 1
+    ret %first, %second
+}

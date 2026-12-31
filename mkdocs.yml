@@ -1,0 +1,84 @@
+site_name: Crumb
+site_description: SSA 形式の低水準中間表現 Crumb の入門、命令リファレンス、言語仕様、Rust API
+site_url: https://rusklang.github.io/crumb/
+repo_url: https://github.com/rusklang/crumb
+repo_name: rusklang/crumb
+edit_uri: ""
+site_dir: target/site
+strict: true
+validation:
+  links:
+    anchors: warn
+theme:
+  name: material
+  language: ja
+  logo: assets/mark.svg
+  favicon: assets/mark.svg
+  font: false
+  palette:
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: ダークモードに切り替える
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: ライトモードに切り替える
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+plugins:
+  - search:
+      lang: ja
+nav:
+  - ホーム: index.md
+  - ガイド:
+      - はじめての Crumb: start.md
+      - サンプル集: examples.md
+      - Rust から使う: rust.md
+  - 命令一覧: instructions.md
+  - 言語仕様:
+      - テキスト形式: syntax.md
+      - 型とデータレイアウト: types.md
+      - SSA と制御フロー: control-flow.md
+      - 算術演算: arithmetic.md
+      - メモリモデル: memory.md
+      - 関数と組み込み関数: functions.md
+  - 開発者向け:
+      - 処理系の概要: compiler.md
+      - 内部表現: representation.md
+      - 実装前レビュー: review.md
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - admonition
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.highlight:
+      use_pygments: true
+  - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+hooks:
+  - tools/site.py
+watch:
+  - README.md
+  - Cargo.toml
+  - examples
+extra_css:
+  - assets/site.css
+extra_javascript:
+  - assets/filter.js
+extra:
+  generator: false

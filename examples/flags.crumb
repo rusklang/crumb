@@ -1,0 +1,14 @@
+fn @main() -> i32 {
+^entry:
+    %p = calloc 2, sizeof(i1)
+    %q = indexptr i1, %p, 1
+    %first = load i1, %p
+    store i8 0xFF, %q
+    %flag = load i1, %q
+    store i1 %flag, %q
+    %byte = load i8, %q
+    free %p
+    %result = zext i8 %byte to i32
+    %status = select i32 %first, 2, %result
+    ret %status
+}

@@ -1,0 +1,17 @@
+fn @main() -> i32 {
+^entry:
+    br ^loop(1, 0)
+
+^loop(%i: i32, %sum: i32):
+    %more = ule i32 %i, 10
+    br_if %more, ^body, ^done(%sum)
+
+^body:
+    %total, %overflow = sadd.with.overflow i32 %sum, %i
+    trap_if %overflow, "sum overflow"
+    %next = add i32 %i, 1
+    br ^loop(%next, %total)
+
+^done(%result: i32):
+    ret %result
+}
