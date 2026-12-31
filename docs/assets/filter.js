@@ -1,12 +1,14 @@
 // Keep every row readable when JavaScript is disabled.
-const filter = document.querySelector("#instruction-filter");
-if (filter) {
-  const input = filter.querySelector("input");
-  const output = filter.querySelector("output");
+const form = document.getElementById("instruction-filter");
+if (form) {
+  const input = form.querySelector("input");
+  const output = form.querySelector("output");
+  const normalize = text => text.normalize("NFKC").toLowerCase();
   const groups = [];
   const introduction = [];
   let current;
-  for (let el = filter.nextElementSibling; el; el = el.nextElementSibling) {
+  let total = 0;
+  for (let el = form.nextElementSibling; el; el = el.nextElementSibling) {
     if (el.tagName === "H2") {
       current = { elements: [], rows: [] };
       groups.push(current);
@@ -17,40 +19,77 @@ if (filter) {
     }
     current.elements.push(el);
     for (const row of el.querySelectorAll("tbody tr")) {
-      const names = [...row.cells[0].querySelectorAll("code")];
-      current.rows.push({ row, names, text: row.textContent.toLowerCase() });
+      // Several instructions share a row. Index each name with its common signature.
+      const details = [...row.cells].slice(1).map(cell => cell.textContent).join(" ");
+      const names = [...row.cells[0].querySelectorAll("code")].map(code => ({
+        code, text: normalize(code.textContent + " " + details)
+      }));
+      total += names.length;
+      current.rows.push({ row, names });
     }
   }
+
+  function target(hash) {
+    try {
+      return document.getElementById(decodeURIComponent(hash.slice(1)));
+    } catch {
+      return null;
+    }
+  }
+
+  const toc = [...document.querySelectorAll(".md-nav--secondary a[href^='#']")];
 
   function update() {
-    const keyword = input.value.trim().toLowerCase();
+    const terms = normalize(input.value).split(/\s+/).filter(Boolean);
     let count = 0;
-    for (const el of introduction) el.hidden = !!keyword;
+    for (const el of introduction) el.hidden = terms.length > 0;
     for (const group of groups) {
-      let hits = 0;
-      for (const {row, names, text} of group.rows) {
-        const matches = names.filter(name => name.textContent.includes(keyword));
-        row.hidden = !text.includes(keyword);
-        for (const name of names) name.hidden = matches.length > 0 && !matches.includes(name);
-        if (!row.hidden) hits += matches.length || names.length;
+      const before = count;
+      for (const { row, names } of group.rows) {
+        for (const { code, text } of names) {
+          code.hidden = !terms.every(term => text.includes(term));
+          if (!code.hidden) count++;
+        }
+        row.hidden = names.every(({ code }) => code.hidden);
       }
-      for (const el of group.elements) el.hidden = !!keyword && !hits;
-      count += hits;
+      for (const el of group.elements) el.hidden = terms.length > 0 && count === before;
     }
-    output.textContent = count ? count + " 命令" : "該当する命令はありません";
+    for (const link of toc) link.closest("li").hidden = target(link.hash)?.hidden ?? false;
+    output.textContent = count ? `${count} / ${total} 件` :
+      "一致する命令がありません。検索語を変えてください。";
   }
-  filter.hidden = false;
-  input.addEventListener("input", update);
-  update();
 
-  // A TOC link should also work after its section has been filtered out.
-  document.querySelectorAll(".md-nav--secondary a[href^='#']").forEach(link => {
-    link.addEventListener("click", () => {
-      const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-      if (heading?.hidden) {
-        input.value = "";
-        update();
-      }
-    });
+  function save(clearHash = true) {
+    const url = new URL(location.href);
+    if (clearHash) url.hash = "";
+    if (input.value.trim()) url.searchParams.set("op", input.value);
+    else url.searchParams.delete("op");
+    history.replaceState(history.state, "", url);
+  }
+
+  function restore() {
+    input.value = new URL(location.href).searchParams.get("op") || "";
+    update();
+    const heading = target(location.hash);
+    if (heading?.hidden) {
+      input.value = "";
+      update();
+      save(false);
+      heading.scrollIntoView();
+    }
+  }
+
+  input.addEventListener("input", () => { update(); save(); });
+  form.addEventListener("submit", event => event.preventDefault());
+  form.addEventListener("reset", event => {
+    event.preventDefault();
+    input.value = "";
+    update();
+    save();
+    input.focus();
   });
+  window.addEventListener("popstate", restore);
+  window.addEventListener("hashchange", restore);
+  form.hidden = false;
+  restore();
 }

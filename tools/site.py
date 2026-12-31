@@ -25,7 +25,7 @@ def on_page_markdown(markdown, page, config, **kwargs):
     markdown = re.sub(r"\]\((?:\.\./)?tests/", f"]({config.repo_url}/blob/{revision}/tests/", markdown)
     if page.file.src_uri == "index.md":
         package = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
-        markdown = markdown.replace("{{version}}", f"{package}（開発版）" if version == "dev" else version)
+        markdown = markdown.replace("{{version}}", package if version == "dev" else version.removeprefix("v"))
     if page.file.src_uri == "examples.md":
         def include(match):
             name = match[1]
@@ -34,11 +34,15 @@ def on_page_markdown(markdown, page, config, **kwargs):
         markdown = re.sub(r"^<!-- example: (\w+\.crumb) -->$", include, markdown, flags=re.M)
     if page.file.src_uri == "instructions.md":
         search = """
-<div id="instruction-filter" hidden>
-  <label for="op-query">命令を絞り込む</label>
-  <input type="search" id="op-query" placeholder="命令名や説明を入力（例：overflow、確保）" autocomplete="off">
-  <output for="op-query" aria-live="polite"></output>
-</div>
+<form id="instruction-filter" role="search" aria-label="命令検索" hidden>
+  <label for="op-query">命令を検索</label>
+  <div>
+    <input type="search" id="op-query" name="op" placeholder="名前・型・説明で検索"
+           autocomplete="off" aria-describedby="op-status">
+    <button type="reset">クリア</button>
+  </div>
+  <output id="op-status" for="op-query" role="status" aria-live="polite"></output>
+</form>
 """
         title, body = markdown.split("\n", 1)
         markdown = title + "\n" + search + body

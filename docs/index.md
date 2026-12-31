@@ -1,8 +1,6 @@
 # Crumb {{version}} を使う
 
-Crumb は SSA 形式の低水準中間表現です。処理系は型と制御フローを検証し、LLVM IR を生成します。
-
-次の例を `main.crumb` に保存します。整数の 20 と 22 を足して、結果を終了コードとして返します。
+Crumb は SSA 形式の低水準中間表現です。整数の 20 と 22 を足し、合計を終了コードで返す例を `main.crumb` に保存します。
 
 ```text
 fn @main() -> i32 {
@@ -12,35 +10,37 @@ fn @main() -> i32 {
 }
 ```
 
-## ビルドする
+## インストールする
 
-Rust 2024 に対応する Rust と Cargo を用意し、[Crumb のリポジトリ](https://github.com/rusklang/crumb)のルートで実行します。
-
-```sh
-cargo build --release --offline --locked
-```
-
-## LLVM IR に変換する
+Rust stable でソースからビルドする場合は、[Crumb のリポジトリ](https://github.com/rusklang/crumb)のルートで次のコマンドを実行します。実行ファイルの生成には x86-64 Linux と Clang 21 を使います。
 
 ```sh
-target/release/crumb main.crumb -o target/main.ll
+cargo install --path . --locked
+crumb --help
 ```
 
-生成された `target/main.ll` を開くと、`add i32 20, 22` の結果を `ret` に渡す処理を確認できます。
+インストールせずに試す方法は[チュートリアル](start.md)で説明します。
 
 ## 実行する
 
-x86-64 Linux で Clang 21 を使う例です。最後のコマンドで終了コードの `42` が表示されます。
+Crumb で型と制御フローを検証して LLVM IR を生成し、Clang でコンパイルします。最後のコマンドで終了コードの `42` が表示されます。
 
 ```sh
-clang -O2 target/main.ll -lm -o target/main
-target/main
+crumb main.crumb -o main.ll
+clang -O2 main.ll -lm -o main
+./main
 echo $?
 ```
 
+`crumb main.crumb` で LLVM IR を標準出力に表示できます。生成された `add` の結果が `ret` に渡されることを確認してみましょう。
+
+## 命令を調べる
+
+[命令リファレンス](instructions.md)では、命令名、入力と結果の型、説明文から命令を検索できます。例えば `overflow` でオーバーフローを検出する算術命令を探せます。
+
 ## 次に読む
 
-- [入門ガイド](start.md)で、基本ブロックの書き方やエラーの読み方を確認できます。
-- [サンプル集](examples.md)で、標準出力やループ、間接呼び出しを試せます。
-- [命令一覧](instructions.md)では、命令名や説明から入力と結果の型を検索できます。
-- [Rust から使う](rust.md)では、ライブラリで LLVM IR や診断を取得する方法を説明します。
+- [チュートリアル](start.md)で、基本ブロックの書き方やエラーの読み方を確認できます。
+- [コマンドライン](cli.md)で、標準入出力とファイルの使い分けを説明します。
+- [サンプル集](examples.md)で、ループや間接呼び出しを試せます。
+- [Rust API](rust.md)で、ライブラリから LLVM IR や診断を取得する方法を説明します。

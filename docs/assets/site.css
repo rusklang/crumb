@@ -1,37 +1,53 @@
-#instruction-filter:not([hidden]) {
+#instruction-filter {
+  margin-block: 1.5rem;
+}
+
+#instruction-filter label {
+  display: block;
+  margin-bottom: .4rem;
+  font-weight: 700;
+}
+
+#instruction-filter div {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .6rem;
-  margin: 1em 0;
+  gap: .5rem;
 }
 
-#op-query {
-  flex: 1;
-  min-width: min(15rem, 100%);
-  padding: .4rem;
+#instruction-filter input,
+#instruction-filter button {
   border: 1px solid var(--md-default-fg-color--lighter);
-  border-radius: .15rem;
-  background: var(--md-default-bg-color);
-  color: inherit;
+  border-radius: .2rem;
+  color: var(--md-default-fg-color);
+  font: inherit;
 }
 
-#instruction-filter output {
+#instruction-filter input {
+  flex: 1;
+  min-width: 0;
+  padding: .65rem;
+  background: var(--md-default-bg-color);
+}
+
+#instruction-filter button {
+  padding-inline: .8rem;
+  cursor: pointer;
+}
+
+#instruction-filter :focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+
+#op-status {
+  display: block;
+  margin-top: .4rem;
   color: var(--md-default-fg-color--light);
+  font-size: .8em;
 }
 
 /* Material wraps tables after the filter script initializes. */
 .md-typeset:has(#instruction-filter) [hidden],
-.md-typeset__scrollwrap:has(table[hidden]) {
+.md-typeset__scrollwrap:has(table[hidden]),
+.md-nav--secondary li[hidden] {
   display: none !important;
-}
-
-@media (max-width: 30em) {
-  [dir] .md-header__title,
-  [dir] .md-version__current {
-    margin-inline: .2rem;
-  }
-  .md-version {
-    font-size: .7rem;
-  }
 }

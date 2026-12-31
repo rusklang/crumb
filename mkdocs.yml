@@ -3,7 +3,7 @@ site_description: SSA 形式の低水準中間表現 Crumb の入門、命令リ
 site_url: https://rusklang.github.io/crumb/
 repo_url: https://github.com/rusklang/crumb
 repo_name: rusklang/crumb
-edit_uri: ""
+edit_uri: edit/main/docs/
 site_dir: target/site
 strict: true
 validation:
@@ -12,28 +12,16 @@ validation:
 theme:
   name: material
   language: ja
-  palette:
-    - scheme: default
-      toggle:
-        icon: material/weather-night
-        name: ダークモードに切り替える
-    - scheme: slate
-      toggle:
-        icon: material/weather-sunny
-        name: ライトモードに切り替える
   features:
-    - search.highlight
     - content.code.copy
+    - search.highlight
 plugins:
   - search:
       lang: ja
 nav:
   - はじめに: index.md
-  - ガイド:
-      - はじめての Crumb: start.md
-      - サンプル集: examples.md
-      - Rust から使う: rust.md
-  - 命令一覧: instructions.md
+  - チュートリアル: start.md
+  - コマンドライン: cli.md
   - 言語仕様:
       - テキスト形式: syntax.md
       - 型とデータレイアウト: types.md
@@ -41,20 +29,20 @@ nav:
       - 算術演算: arithmetic.md
       - メモリモデル: memory.md
       - 関数と組み込み関数: functions.md
+  - サンプル集: examples.md
+  - 命令リファレンス: instructions.md
+  - Rust API: rust.md
   - 開発者向け:
       - 処理系の概要: compiler.md
       - 内部表現: representation.md
       - 実装前レビュー: review.md
 markdown_extensions:
-  - tables
-  - attr_list
   - md_in_html
-  - admonition
+  - attr_list
+  - fenced_code
+  - tables
   - toc:
       slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
-  - pymdownx.highlight:
-      use_pygments: true
-  - pymdownx.superfences
 hooks:
   - tools/site.py
 watch:
@@ -65,5 +53,3 @@ extra_css:
   - assets/site.css
 extra_javascript:
   - assets/filter.js
-extra:
-  generator: false
