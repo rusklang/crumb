@@ -12,6 +12,8 @@ fn @main() -> i32 {
 
 ## インストールする
 
+x86-64 Linux 向けの実行ファイルは [GitHub Releases](https://github.com/rusklang/crumb/releases) から入手できます。[ダウンロード後の確認手順](cli.md)を参照してください。
+
 Rust stable でソースからビルドする場合は、[Crumb のリポジトリ](https://github.com/rusklang/crumb)のルートで次のコマンドを実行します。実行ファイルの生成には x86-64 Linux と Clang 21 を使います。
 
 ```sh

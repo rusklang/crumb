@@ -2,7 +2,11 @@
 
 Crumb は、複数のプログラミング言語から利用できる低水準の中間表現（IR）です。単体のコンパイラで、1 つの `.crumb` ファイルを解析・検証し、x86-64 Linux 向けの LLVM IR を出力できます。
 
-[ドキュメント](https://rusklang.github.io/crumb/) · [開発版](https://rusklang.github.io/crumb/dev/) · [命令一覧](https://rusklang.github.io/crumb/latest/instructions/)
+[リリース](https://github.com/rusklang/crumb/releases) · [ドキュメント](https://rusklang.github.io/crumb/) · [開発版](https://rusklang.github.io/crumb/dev/) · [命令一覧](https://rusklang.github.io/crumb/latest/instructions/)
+
+## ライセンス
+
+Crumb 本体には [MIT License](LICENSE) を適用します。生成した LLVM IR やそこから作るオブジェクトファイル・実行ファイルに含まれる Crumb 提供コードは、[MIT-0](LICENSE-MIT-0) の条件でも利用できます。入力や第三者のコードにはそれぞれの利用条件が適用されます。
 
 ## ドキュメントサイト
 
@@ -46,6 +50,20 @@ target/write
 - CLI は `crumb [INPUT.crumb|-] [-o OUTPUT.ll|-]` です。入力と出力は、それぞれ省略時または `-` 指定時に標準入力と標準出力を使います。解析・検証のエラーは標準エラーに報告し、出力ファイルを開く前に終了します。
 - Rust からは `crumb::compile(source)` で LLVM IR を文字列として取得できます。`crumb::compile_detailed(source)` のエラーには診断種別、UTF-8 バイト位置、メッセージ、取得できた場合の `loc` が含まれます。`crumb::parse` と `crumb::verify` を順に呼ぶと検証済み IR を参照できます。
 - 必要なランタイム補助関数は生成した LLVM IR に含めます。実行形式のリンク時には `-lm` を指定してください。
+
+## Linux 配布候補
+
+x86-64 Linux で Python 3.12 以上、Git、Rust stable（rust-docs を含む）、Clang を用意します。
+
+```sh
+python3 tools/candidate.py
+cd target/candidates
+sha256sum --check *.sha256
+```
+
+配布候補には `crumb`、サンプル、`LICENSE`、`LICENSE-MIT-0`、Rust 標準ライブラリのライセンス通知、ビルド情報を記録した `candidate.json` が含まれます。未コミットの変更があるとファイル名に `-dev` が付きます。スクリプトはアーカイブを展開して版表示、ファイルと標準入出力での変換、LLVM の検証、サンプルの実行結果を確認します。
+
+CI は配布候補と SHA-256 ファイルを保存します。タグのビルドでは `python3 tools/candidate.py --tag vX.Y.Z` で Cargo の版、タグと HEAD の一致、未コミットの変更がないことを確認します。
 
 ## テスト
 

@@ -9,8 +9,13 @@ fn run() -> Result<(), String> {
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
+            "-V" | "--version" => {
+                println!("crumb {}", env!("CARGO_PKG_VERSION"));
+                return Ok(());
+            }
             "-h" | "--help" => {
                 println!("Usage: crumb [INPUT.crumb|-] [-o OUTPUT.ll|-]");
+                println!("       crumb -V | --version");
                 return Ok(());
             }
             "-o" if output.is_none() => output = Some(args.next().ok_or("missing output path")?),

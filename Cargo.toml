@@ -3,3 +3,6 @@ name = "crumb"
 version = "0.1.0"
 edition = "2024"
 publish = false
+license = "MIT"
+description = "Standalone Crumb IR verifier and LLVM IR compiler"
+repository = "https://github.com/rusklang/crumb"

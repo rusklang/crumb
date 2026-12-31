@@ -183,6 +183,9 @@ impl Emitter<'_> {
                     },
                 );
                 self.line(format!("call void @rt.check(i1 {zero}, {msg})"));
+                // The target may schedule a wide division libcall ahead of
+                // rt.check. Keep the divisor valid even on the failing path.
+                let b = self.tmp(format!("select i1 {zero}, {t} 1, {t} {b}"));
                 if op.starts_with('u') {
                     return format!("{op} {t} {a}, {b}");
                 }

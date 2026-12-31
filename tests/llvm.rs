@@ -63,6 +63,34 @@ fn examples() {
 }
 
 #[test]
+fn checked_wide_division_preserves_the_first_error() {
+    for op in ["sdiv", "srem", "udiv", "urem"] {
+        run(
+            &format!(
+                r#"fn @main() -> i32 {{
+^entry:
+    %p = alloca i64
+    store i64 0, %p
+    %step = load i64, %p
+    %bad = sle i64 %step, 0
+    trap_if %bad, "invalid stride"
+    %d = sext i64 %step to i128
+    %bias = sub i128 %d, 1
+    %span = add i128 -3, %bias
+    %q = {op} i128 %span, %d
+    %code = trunc i128 %q to i32
+    ret %code
+}}"#
+            ),
+            b"",
+            1,
+            b"",
+            b"invalid stride\n",
+        );
+    }
+}
+
+#[test]
 fn runtime_errors() {
     for (body, msg) in [
         ("sdiv i32 0,0", "integer division by zero"),

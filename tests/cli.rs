@@ -71,3 +71,19 @@ fn pipes() {
     assert!(output.status.success());
     assert_eq!(output.stdout, crumb::compile(src).unwrap().as_bytes());
 }
+
+#[test]
+fn version_reports_package_version_without_compiling() {
+    for flag in ["--version", "-V"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_crumb"))
+            .arg(flag)
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        assert!(output.stderr.is_empty());
+        assert_eq!(
+            output.stdout,
+            concat!("crumb ", env!("CARGO_PKG_VERSION"), "\n").as_bytes()
+        );
+    }
+}
