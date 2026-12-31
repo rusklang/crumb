@@ -25,7 +25,7 @@ def on_page_markdown(markdown, page, config, **kwargs):
     markdown = re.sub(r"\]\((?:\.\./)?tests/", f"]({config.repo_url}/blob/{revision}/tests/", markdown)
     if page.file.src_uri == "index.md":
         package = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
-        markdown = markdown.replace("{{version}}", f"開発版　{package}" if version == "dev" else version)
+        markdown = markdown.replace("{{version}}", f"{package}（開発版）" if version == "dev" else version)
     if page.file.src_uri == "examples.md":
         def include(match):
             name = match[1]
@@ -41,6 +41,5 @@ def on_page_markdown(markdown, page, config, **kwargs):
 </div>
 """
         title, body = markdown.split("\n", 1)
-        page.meta["hide"] = ["navigation"]
         markdown = title + "\n" + search + body
     return markdown

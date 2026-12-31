@@ -12,34 +12,23 @@ validation:
 theme:
   name: material
   language: ja
-  logo: assets/mark.svg
-  favicon: assets/mark.svg
-  font: false
   palette:
     - scheme: default
-      primary: custom
-      accent: custom
       toggle:
         icon: material/weather-night
         name: ダークモードに切り替える
     - scheme: slate
-      primary: custom
-      accent: custom
       toggle:
         icon: material/weather-sunny
         name: ライトモードに切り替える
   features:
-    - navigation.tabs
-    - navigation.sections
-    - navigation.top
-    - navigation.footer
     - search.highlight
     - content.code.copy
 plugins:
   - search:
       lang: ja
 nav:
-  - ホーム: index.md
+  - はじめに: index.md
   - ガイド:
       - はじめての Crumb: start.md
       - サンプル集: examples.md
@@ -62,14 +51,10 @@ markdown_extensions:
   - md_in_html
   - admonition
   - toc:
-      permalink: true
       slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
   - pymdownx.highlight:
       use_pygments: true
   - pymdownx.superfences
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
 hooks:
   - tools/site.py
 watch:

@@ -1,40 +1,8 @@
----
-title: ホーム
-hide:
-  - navigation
-  - toc
-  - footer
----
+# Crumb {{version}} を使う
 
-<div class="hero" markdown>
-<div class="intro" markdown>
+Crumb は SSA 形式の低水準中間表現です。処理系は型と制御フローを検証し、LLVM IR を生成します。
 
-<span class="version">{{version}}</span>
-
-# Crumb
-
-**コンパイラのための低水準の中間表現**
-
-Crumb は SSA 形式の IR です。プログラムの型と制御フローを検証し、LLVM IR に変換します。
-
-[使ってみる :material-arrow-right:](start.md){ .md-button .md-button--primary }
-[命令一覧](instructions.md){ .md-button }
-
-</div>
-<img src="assets/loaf.svg" width="480" height="340" alt="" class="loaf">
-</div>
-
-<div class="paths" markdown>
-
-[**:material-code-braces: 言語仕様**<span>型やメモリ操作の規則を調べる。</span>](syntax.md)
-
-[**:material-file-code-outline: サンプル集**<span>ループや間接呼び出しを試す。</span>](examples.md)
-
-[**:material-language-rust: Rust API**<span>変換結果や診断をコードから取得する。</span>](rust.md)
-
-</div>
-
-## 最初のプログラム
+次の例を `main.crumb` に保存します。整数の 20 と 22 を足して、結果を終了コードとして返します。
 
 ```text
 fn @main() -> i32 {
@@ -44,4 +12,35 @@ fn @main() -> i32 {
 }
 ```
 
-`add` が計算した 42 を `@main` の戻り値にします。[ガイド](start.md)で、ファイルへの保存から実行結果の確認までを試せます。
+## ビルドする
+
+Rust 2024 に対応する Rust と Cargo を用意し、[Crumb のリポジトリ](https://github.com/rusklang/crumb)のルートで実行します。
+
+```sh
+cargo build --release --offline --locked
+```
+
+## LLVM IR に変換する
+
+```sh
+target/release/crumb main.crumb -o target/main.ll
+```
+
+生成された `target/main.ll` を開くと、`add i32 20, 22` の結果を `ret` に渡す処理を確認できます。
+
+## 実行する
+
+x86-64 Linux で Clang 21 を使う例です。最後のコマンドで終了コードの `42` が表示されます。
+
+```sh
+clang -O2 target/main.ll -lm -o target/main
+target/main
+echo $?
+```
+
+## 次に読む
+
+- [入門ガイド](start.md)で、基本ブロックの書き方やエラーの読み方を確認できます。
+- [サンプル集](examples.md)で、標準出力やループ、間接呼び出しを試せます。
+- [命令一覧](instructions.md)では、命令名や説明から入力と結果の型を検索できます。
+- [Rust から使う](rust.md)では、ライブラリで LLVM IR や診断を取得する方法を説明します。

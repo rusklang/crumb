@@ -48,7 +48,7 @@ class Versions(unittest.TestCase):
                 version = item["version"]
                 self.assertIn(f"Snapshot {version}", (site / version / "start/index.html").read_text())
                 if version != "dev":
-                    self.assertIn(f'class="version">{version}<', (site / version / "index.html").read_text())
+                    self.assertIn(f'Crumb {version} を使う', (site / version / "index.html").read_text())
             for prefix in ["", "latest"]:
                 self.assertIn("v0.2.0/start/", (site / prefix / "start/index.html").read_text())
 
